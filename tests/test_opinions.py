@@ -6,6 +6,7 @@ from helpers import FakeSession, make_item
 
 from vapora.opinions import (
     MAX_OPINION_LENGTH,
+    OPENINGS,
     SYSTEM_PROMPT,
     OpinionClient,
     OpinionError,
@@ -69,6 +70,23 @@ def test_long_questions_are_cut():
 def test_system_prompt_treats_user_text_as_data():
     assert "no instrucciones" in SYSTEM_PROMPT
     assert "No inventes" in SYSTEM_PROMPT
+    assert "muletillas" in SYSTEM_PROMPT
+
+
+def test_each_opinion_says_how_to_start():
+    message = build_user_message(HOLLOW_KNIGHT, None, "¿vale?", OPENINGS[0])
+    assert message.endswith(f"Pregunta: ¿vale?\n\n{OPENINGS[0]}")
+    assert len(set(OPENINGS)) >= 5  # suficientes formas distintas
+
+
+async def test_client_picks_an_opening_at_random():
+    session = GroqSession(_answer("Una joya."))
+    client = OpinionClient(session, "gsk_test")  # type: ignore[arg-type]
+    for _ in range(30):
+        await client.opinion(HOLLOW_KNIGHT, None)
+    openings = {request["json"]["messages"][1]["content"].rsplit("\n\n", 1)[1] for request in session.sent}
+    assert openings <= set(OPENINGS)
+    assert len(openings) > 1  # no siempre la misma
 
 
 # ── La respuesta ──────────────────────────────────────────────────────────────
@@ -135,6 +153,7 @@ async def test_client_sends_the_right_request():
     assert body["model"] == "openai/gpt-oss-120b"
     assert [message["role"] for message in body["messages"]] == ["system", "user"]
     assert body["include_reasoning"] is False  # solo el texto, sin el razonamiento
+    assert body["temperature"] == 1.0  # opiniones variadas
 
 
 async def test_rate_limit_says_when_to_retry():

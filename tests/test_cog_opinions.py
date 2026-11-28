@@ -47,7 +47,7 @@ async def test_mention_with_a_link_gives_an_opinion_card(cog: OpinionsCog, bot: 
     assert card.url == HOLLOW_KNIGHT.ref.url
     assert card.description == "Una joya: vale cada peso."
     assert card.thumbnail.url == "https://img/hk.jpg"
-    assert "IA" in (card.footer.text or "")
+    assert card.footer.text is None  # sin pie de página
     assert bot.opinions.asked == [("Hollow Knight", f"¿vale la pena? {LINK}")]  # type: ignore[union-attr]
 
 
