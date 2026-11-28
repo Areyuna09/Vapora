@@ -45,6 +45,7 @@ Vapora escucha los mensajes del servidor. Cuando alguien comparte un link de la 
 - 🔔 **Deseados**: cada uno arma su lista con `/deseado` o con el botón **Avisame si baja** de cada tarjeta, y Vapora lo menciona en el canal de deseados cuando un juego entra en oferta.
 - 📅 **Rebajas de Steam**: `/rebajas` y avisos automáticos una semana antes, un día antes, al empezar y en las últimas 24 h.
 - 🎁 **Juegos gratis**: avisa en el canal que elijas cuando un juego de Steam está gratis por tiempo limitado (100% de descuento). No avisa DLC ni free-to-play.
+- 💬 **Opiniones**: `@Vapora ¿vale la pena?` respondiendo al mensaje de un juego, `@Vapora ¿qué onda Hollow Knight?` o `/opinion`. La escribe una IA (Groq, plan gratis) con los datos reales del juego: descripción, reseñas de Steam y precio en pesos.
 - 🧩 **Mods del Workshop**: los links de mods de cualquier juego (Project Zomboid, por ejemplo) se muestran con su imagen, el juego, las etiquetas (como la build), suscriptores y fecha de actualización.
 - 🖼️ **Fondos de Wallpaper Engine**: `/fondo` recomienda uno en tendencia (con categoría opcional), hay un fondo del día en el canal que elijas, y los links del Workshop se muestran con su vista previa. Las vistas previas animadas de Steam son GIF chicos (160-256 px), así que Vapora las agranda a 480 px sin perder la animación. Solo fondos aptos para todo público.
 - 🧹 **Reemplaza el preview de Discord** por su propia tarjeta, así no quedan dos.
@@ -99,6 +100,7 @@ https://discord.com/oauth2/authorize?client_id=<CLIENT_ID>&scope=bot&permissions
 | `/deseado agregar` | Agregar un juego a tus deseados (por nombre o link) | Todos |
 | `/deseado lista` · `/deseado quitar` | Ver o sacar juegos de tus deseados (de la lista o por nombre) | Todos |
 | `/fondo` | Un fondo de Wallpaper Engine en tendencia (categoría opcional) | Todos |
+| `/opinion` | Mi opinión de un juego, escrita con IA (también con `@Vapora`) | Todos |
 | `/ayuda` | Qué hace Vapora y cómo usarla | Todos |
 | `/config canal` | Elegir el canal de las ofertas diarias, los avisos de rebajas, los avisos de deseados, los de juegos gratis o el fondo del día | Admins* |
 | `/config desactivar` | Dejar de publicar ofertas o avisos | Admins* |
@@ -124,6 +126,8 @@ Todo se configura en el archivo `.env` (ver [`.env.example`](.env.example)):
 | `EXCHANGE_RATE_TTL_SECONDS` | `1800` | Cada cuánto se actualiza la cotización |
 | `DEALS_HOUR` | `12` | Hora de Argentina a la que se publican las ofertas del día |
 | `WALLPAPER_HOUR` | `18` | Hora de Argentina a la que se publica el fondo del día |
+| `GROQ_API_KEY` | — | API key de [Groq](https://console.groq.com) para las opiniones (sin key, están apagadas) |
+| `GROQ_MODEL` | `openai/gpt-oss-120b` | Modelo de Groq para las opiniones |
 | `HEALTHCHECK_URL` | — | URL del monitor externo para el latido (opcional, ver *En producción*) |
 | `DATABASE_FILE` | `data/vapora.db` | Archivo de la base de datos SQLite |
 
@@ -205,6 +209,7 @@ La versión de Python se fija en [`.python-version`](.python-version).
 │   ├── storage.py          # Base de datos SQLite
 │   ├── events.py           # Eventos internos entre cogs
 │   ├── previews.py         # Vistas previas animadas agrandadas (solo desde Steam)
+│   ├── opinions.py         # Opiniones con IA (Groq): datos del juego → opinión
 │   ├── ratelimit.py        # Límites de uso por usuario
 │   ├── permissions.py      # Qué puede hacer Vapora en cada canal
 │   ├── discord_errors.py   # Bloqueos de Discord (Cloudflare 1015): detección y logs
@@ -228,6 +233,7 @@ La versión de Python se fija en [`.python-version`](.python-version).
 │       ├── free_games.py   #   avisos de juegos gratis
 │       ├── wishlist.py     #   /deseado y avisos de ofertas
 │       ├── wallpapers.py   #   /fondo y el fondo del día
+│       ├── opinions.py     #   /opinion y @Vapora
 │       ├── settings.py     #   /config
 │       ├── general.py      #   /ayuda
 │       └── health.py       #   latido para el monitor externo

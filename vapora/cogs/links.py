@@ -8,6 +8,7 @@ from typing import TYPE_CHECKING
 import discord
 from discord.ext import commands
 
+from vapora.cogs.opinions import is_explicit_mention
 from vapora.permissions import can_hide_previews, missing_send_permissions
 from vapora.steam import ItemRef, SteamError, StoreItem, extract_item_refs
 from vapora.steam.workshop import Wallpaper, WorkshopItem, WorkshopMod, extract_workshop_ids
@@ -33,6 +34,8 @@ class LinksCog(commands.Cog):
     async def on_message(self, message: discord.Message) -> None:
         if message.author.bot:
             return
+        if is_explicit_mention(message, self.bot.user):
+            return  # "@Vapora ¿qué tal <link>?": responde el cog de opiniones
         refs = extract_item_refs(message.content)[:MAX_CARDS_PER_MESSAGE]
         workshop_ids = extract_workshop_ids(message.content)[: MAX_CARDS_PER_MESSAGE - len(refs)]
         if not refs and not workshop_ids:

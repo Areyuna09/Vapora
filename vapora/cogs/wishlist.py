@@ -10,6 +10,7 @@ import discord
 from discord import app_commands
 from discord.ext import commands, tasks
 
+from vapora.cogs._autocomplete import game_choice, suggest_store_games
 from vapora.cogs._tasks import survives_errors
 from vapora.pricing import PesoConverter
 from vapora.sales import SteamSale
@@ -17,7 +18,7 @@ from vapora.steam import ItemRef, Price, SteamError, StoreItem
 from vapora.storage import MAX_WISHLIST_SIZE, AddWishResult, Feature, Wish
 from vapora.ui.game_card import build_game_card
 from vapora.ui.panels import build_wishlist_embed
-from vapora.wishlist import OfferAction, choice_value, find_wish, offer_action, resolve_app_id
+from vapora.wishlist import OfferAction, find_wish, offer_action, resolve_app_id
 
 if TYPE_CHECKING:
     from vapora.bot import VaporaBot
@@ -65,13 +66,7 @@ class WishlistCog(commands.Cog):
         self, interaction: discord.Interaction, current: str
     ) -> list[app_commands.Choice[str]]:
         """Sugiere juegos de la tienda mientras se escribe el nombre."""
-        if len(current.strip()) < MIN_SEARCH_LENGTH or "steampowered.com" in current:
-            return []
-        try:
-            results = await self.bot.steam.search(current)
-        except SteamError:
-            return []
-        return [_choice(result.name, result.app_id) for result in results]
+        return await suggest_store_games(self.bot.steam, current)
 
     @commands.Cog.listener()
     async def on_wish_button(self, interaction: discord.Interaction, app_id: int) -> None:
@@ -160,7 +155,7 @@ class WishlistCog(commands.Cog):
         """Sugiere los juegos que la persona ya tiene en su lista."""
         wishes = await self.bot.db.wishlist(interaction.user.id)
         matches = [wish for wish in wishes if current.lower() in wish.name.lower()]
-        return [_choice(wish.name, wish.app_id) for wish in matches[:MAX_CHOICES]]
+        return [game_choice(wish.name, wish.app_id) for wish in matches[:MAX_CHOICES]]
 
     @wish.command(name="lista", description="Ver tu lista de deseados")
     async def show(self, interaction: discord.Interaction) -> None:
@@ -286,7 +281,3 @@ class WishlistCog(commands.Cog):
         if guild_id is None:
             return None
         return (await self.bot.db.channels(guild_id)).get(Feature.WISHLIST)
-
-
-def _choice(name: str, app_id: int) -> app_commands.Choice[str]:
-    return app_commands.Choice(name=name[:MAX_CHOICE_NAME_LENGTH], value=choice_value(app_id))

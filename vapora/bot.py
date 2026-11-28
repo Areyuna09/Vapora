@@ -15,11 +15,13 @@ from vapora.cogs.free_games import FreeGamesCog
 from vapora.cogs.general import GeneralCog
 from vapora.cogs.health import HealthCog
 from vapora.cogs.links import LinksCog
+from vapora.cogs.opinions import OpinionsCog
 from vapora.cogs.settings import SettingsCog
 from vapora.cogs.wallpapers import WallpapersCog
 from vapora.cogs.wishlist import WishlistCog
 from vapora.config import Settings
 from vapora.discord_errors import BAN_SUMMARY, ban_tracker, is_cloudflare_ban
+from vapora.opinions import OpinionClient
 from vapora.permissions import missing_send_permissions
 from vapora.previews import PreviewEnlarger
 from vapora.pricing import DollarClient, PesoConverter
@@ -34,7 +36,17 @@ log = logging.getLogger(__name__)
 
 STATUS_TEXT = "Precios de Steam 🇦🇷"  # se ve debajo del nombre en la lista de miembros
 HTTP_TIMEOUT_SECONDS = 15
-COGS = (LinksCog, DealsCog, FreeGamesCog, WishlistCog, WallpapersCog, SettingsCog, GeneralCog, HealthCog)
+COGS = (
+    LinksCog,
+    OpinionsCog,
+    DealsCog,
+    FreeGamesCog,
+    WishlistCog,
+    WallpapersCog,
+    SettingsCog,
+    GeneralCog,
+    HealthCog,
+)
 
 
 class VaporaTree(app_commands.CommandTree["VaporaBot"]):
@@ -62,6 +74,7 @@ class VaporaBot(commands.Bot):
     steam: SteamClient
     workshop: WorkshopClient
     previews: PreviewEnlarger
+    opinions: OpinionClient | None  # None si no hay API key de Groq
     dollar: DollarClient
     calendar: SalesCalendar
 
@@ -89,6 +102,8 @@ class VaporaBot(commands.Bot):
         self.steam = SteamClient(self._session)
         self.workshop = WorkshopClient(self._session)
         self.previews = PreviewEnlarger(self._session)
+        key = self.settings.groq_api_key
+        self.opinions = OpinionClient(self._session, key, model=self.settings.groq_model) if key else None
         self.dollar = DollarClient(self._session, ttl_seconds=self.settings.exchange_rate_ttl_seconds)
         self.calendar = SalesCalendar(self._session)
         await self.db.setup()

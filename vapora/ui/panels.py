@@ -43,6 +43,7 @@ def build_help_embed(*, is_admin: bool, taxes: Taxes, rates_refresh_minutes: int
         "y te aviso cuando entre en oferta\n"
         "`/deseado lista` · `/deseado quitar` · ver o sacar juegos de tu lista\n"
         "`/fondo` · un fondo de Wallpaper Engine en tendencia (podés elegir categoría)\n"
+        "`/opinion` o `@Vapora ¿qué tal?` (respondiendo a un juego) · te digo qué opino\n"
         "`/ayuda` · este mensaje",
         inline=False,
     )

@@ -47,6 +47,7 @@ async def test_registers_every_command(bot: VaporaBot):
         "/deseado quitar",
         "/fondo",
         "/ofertas",
+        "/opinion",
         "/rebajas",
     ]
     assert bot.get_command("ping") is not None

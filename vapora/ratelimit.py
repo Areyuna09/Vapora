@@ -71,3 +71,5 @@ class RateLimits:
     autocomplete: UserRateLimit = field(default_factory=lambda: UserRateLimit(25, 10))
     # Mensajes con links de Steam o del Workshop.
     links: UserRateLimit = field(default_factory=lambda: UserRateLimit(5, 30))
+    # Opiniones pedidas con @Vapora (el plan gratis de la IA tiene un tope por minuto y por día).
+    opinions: UserRateLimit = field(default_factory=lambda: UserRateLimit(3, 60))

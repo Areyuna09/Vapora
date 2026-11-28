@@ -38,6 +38,11 @@ class Settings:
     # JSON que se usaba antes de la base de datos: si existe, se importa una vez y se renombra.
     legacy_state_file: Path = Path("data/state.json")
 
+    # API key de Groq para las opiniones de /opinion y @Vapora. Sin key, están apagadas.
+    # Nunca se muestra en logs.
+    groq_api_key: str | None = field(default=None, repr=False)
+    groq_model: str = "openai/gpt-oss-120b"
+
     # URL de un monitor externo (por ejemplo, healthchecks.io) que recibe un latido cada
     # pocos minutos y avisa por mail si deja de llegar. Sin URL, no hay monitoreo.
     healthcheck_url: str | None = field(
@@ -71,6 +76,8 @@ class Settings:
             database_file=Path(env.get("DATABASE_FILE") or defaults.database_file),
             legacy_state_file=Path(env.get("STATE_FILE") or defaults.legacy_state_file),
             healthcheck_url=_https_url(env, "HEALTHCHECK_URL"),
+            groq_api_key=env.get("GROQ_API_KEY", "").strip() or None,
+            groq_model=env.get("GROQ_MODEL", "").strip() or defaults.groq_model,
         )
 
 

@@ -113,6 +113,21 @@ class FakePreviews:
         return self.enlarged_by_url.get(preview_url or "")
 
 
+class FakeOpinions:
+    """IA de las opiniones: responde un texto fijo, o la excepción que se le pida."""
+
+    def __init__(self) -> None:
+        self.text = "Una joya: vale cada peso."
+        self.error: Exception | None = None
+        self.asked: list[tuple[str, str | None]] = []  # (juego, pregunta)
+
+    async def opinion(self, game: StoreItem, pesos: object, question: str | None = None) -> str:
+        self.asked.append((game.name, question))
+        if self.error is not None:
+            raise self.error
+        return self.text
+
+
 class FakeCalendar:
     def __init__(self, sales: Sequence[SteamSale] = (AUTUMN_SALE,)) -> None:
         self._sales = sales
@@ -130,6 +145,8 @@ class FakeBot:
         self.workshop = FakeWorkshop()
         self.previews = FakePreviews()
         self.limits = RateLimits()
+        self.user: SimpleNamespace | None = SimpleNamespace(id=999)  # Vapora
+        self.opinions: FakeOpinions | None = FakeOpinions()
         self.calendar = FakeCalendar()
         self.settings = Settings(discord_token="test")
         self.rates = ExchangeRates(official=1550.0, crypto=1623.44)
@@ -193,6 +210,8 @@ def make_message(content: str, *, from_bot: bool = False) -> MagicMock:
     message.author.bot = from_bot
     message.reply = AsyncMock()
     message.edit = AsyncMock()
+    message.reference = None  # no responde a otro mensaje
+    message.embeds = []
     return message
 
 
